@@ -1,29 +1,44 @@
-
 name: KIRAXMIND Daily Automation
 
 on:
   workflow_dispatch:
   schedule:
+    # 12:30 UTC = 18:00 India Standard Time
     - cron: "30 12 * * *"
+
+permissions:
+  contents: read
 
 jobs:
   generate:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Install requirements
-        run: pip install -r requirements.txt
-
-      - name: Run KIRAXMIND
+          cache: pip
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Python requirements
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: Check Python syntax
+        run: python -m py_compile scripts/scripts/generate.py
+      - name: Generate KIRAXMIND Short
         env:
-          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY: \${{ secrets.PIXABAY_API_KEY }}
         run: python scripts/scripts/generate.py
-        
+      - name: Upload generated Short
+        uses: actions/upload-artifact@v4
+        with:
+          name: KIRAXMIND-Short-\${{ github.run_number }}
+          path: |
+            output/KIRAXMIND-short.mp4
+            output/metadata.json
+          if-no-files-found: error
+          retention-days: 7
