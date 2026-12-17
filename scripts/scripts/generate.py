@@ -17,7 +17,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "output"
-VOICE = "en-US-GuyNeural"
+VOICE = "en-US-ChristopherNeural"
 PIXABAY_API = "https://pixabay.com/api/videos/"
 
 # Each narration sentence gets its own visual search, so the edit never
@@ -249,7 +249,7 @@ def make_ass(text, total, path):
             if i and i % 4 == 0:
                 caption_parts.append(r"\N")
             safe_word = word.replace("{", r"\{").replace("}", r"\}")
-            caption_parts.append(f"{{\\kf{max(1, word_cs)}}}{safe_word}")
+            caption_parts.append(f"{{\\kf{max(1, word_cs)}}}{safe_word} ")
 
         events.append(
             f"Dialogue: 0,{stamp(start)},{stamp(cursor)},Kira,,0,0,0,,"
@@ -266,7 +266,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Kira,DejaVu Sans,64,&H00FFFFFF,&H0000C8FF,&H00101010,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,420,1
+Style: Kira,DejaVu Sans,60,&H00FFFFFF,&H0000B8FF,&H00000000,&H78000000,-1,0,0,0,100,100,1,0,1,5,3,2,90,90,360,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -383,7 +383,7 @@ def main():
 
     run([
         sys.executable, "-m", "edge_tts",
-        "--voice", VOICE, "--rate=-3%", "--pitch=-12Hz",
+        "--voice", VOICE, "--rate=-5%", "--pitch=-18Hz",
         "--text", narration, "--write-media", str(voice)
     ])
     voice_seconds = duration(voice)
