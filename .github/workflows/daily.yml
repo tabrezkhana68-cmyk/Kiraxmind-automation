@@ -31,12 +31,12 @@ jobs:
         run: python -m py_compile scripts/scripts/generate.py
       - name: Generate KIRAXMIND Short
         env:
-          PIXABAY_API_KEY: \${{ secrets.PIXABAY_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python scripts/scripts/generate.py
       - name: Upload generated Short
         uses: actions/upload-artifact@v4
         with:
-          name: KIRAXMIND-Short-\${{ github.run_number }}
+          name: KIRAXMIND-Short-${{ github.run_number }}
           path: |
             output/KIRAXMIND-short.mp4
             output/metadata.json
