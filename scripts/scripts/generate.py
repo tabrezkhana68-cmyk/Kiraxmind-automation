@@ -96,7 +96,7 @@ def main():
     srt, final = out/"captions.srt", OUT/"KIRAXMIND-short.mp4"
     print("Generating:", title)
     download_video(footage)
-    run([sys.executable,"-m","edge_tts","--voice",VOICE,"--rate","-3%","--text",narration,"--write-media",str(voice)])
+    run([sys.executable,"-m","edge_tts","--voice",VOICE,"--rate=-3%","--text",narration,"--write-media",str(voice)])
     voice_seconds = duration(voice)
     total = voice_seconds + 1.0
     make_srt(narration, voice_seconds, srt)
