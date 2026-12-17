@@ -2,6 +2,12 @@ name: KIRAXMIND Daily Automation
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/scripts/generate.py"
+      - ".github/workflows/daily.yml"
   schedule:
     # 12:30 UTC = 18:00 India Standard Time
     - cron: "30 12 * * *"
