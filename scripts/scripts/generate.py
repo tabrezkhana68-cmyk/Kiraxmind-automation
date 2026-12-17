@@ -306,7 +306,7 @@ def build_video(scene_paths, scene_durations, voice, music, srt, final):
         "[basev]subtitles='" + subtitle_path +
         "':force_style='FontName=DejaVu Sans,FontSize=19,Bold=1,"
         "PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,"
-        "BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=230'[v]"
+        "BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=150'[v]"
     )
     filters.append(
         f"[{voice_index}:a]volume=1.0[voice];"
@@ -356,7 +356,7 @@ def main():
 
     run([
         sys.executable, "-m", "edge_tts",
-        "--voice", VOICE, "--rate=-3%",
+        "--voice", VOICE, "--rate=-3%", "--pitch=-12Hz",
         "--text", narration, "--write-media", str(voice)
     ])
     voice_seconds = duration(voice)
