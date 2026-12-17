@@ -218,30 +218,60 @@ def download_scene(query, destination, used_ids, api_key):
     )
 
 
-def make_srt(text, total, path):
+def make_ass(text, total, path):
+    """Create clean, lower-middle karaoke captions with a gold active word."""
     sentences = sentence_parts(text)
     weights = [max(1, len(s.split())) for s in sentences]
     total_weight = sum(weights)
     cursor = 0.0
-    blocks = []
+    events = []
 
     def stamp(value):
-        ms = int(value * 1000)
-        h, ms = divmod(ms, 3600000)
-        m, ms = divmod(ms, 60000)
-        sec, ms = divmod(ms, 1000)
-        return f"{h:02}:{m:02}:{sec:02},{ms:03}"
+        centiseconds = max(0, int(round(value * 100)))
+        hours, centiseconds = divmod(centiseconds, 360000)
+        minutes, centiseconds = divmod(centiseconds, 6000)
+        seconds, centiseconds = divmod(centiseconds, 100)
+        return f"{hours}:{minutes:02}:{seconds:02}.{centiseconds:02}"
 
-    for i, (sentence, weight) in enumerate(zip(sentences, weights), 1):
+    for sentence, weight in zip(sentences, weights):
         start = cursor
-        cursor += total * weight / total_weight
+        sentence_duration = total * weight / total_weight
+        cursor += sentence_duration
         words = sentence.split()
-        chunks = [" ".join(words[j:j + 5]) for j in range(0, len(words), 5)]
-        blocks.append(
-            f"{i}\n{stamp(start)} --> {stamp(cursor)}\n" + r"\N".join(chunks)
-        )
-    path.write_text("\n\n".join(blocks), encoding="utf-8")
+        char_weights = [max(1, len(word)) for word in words]
+        total_chars = sum(char_weights)
+        total_cs = max(len(words), int(round(sentence_duration * 100)))
+        durations = [max(1, int(total_cs * n / total_chars)) for n in char_weights]
+        durations[-1] += total_cs - sum(durations)
 
+        caption_parts = []
+        for i, (word, word_cs) in enumerate(zip(words, durations)):
+            if i and i % 4 == 0:
+                caption_parts.append(r"\N")
+            safe_word = word.replace("{", r"\{").replace("}", r"\}")
+            caption_parts.append(f"{{\\kf{max(1, word_cs)}}}{safe_word}")
+
+        events.append(
+            f"Dialogue: 0,{stamp(start)},{stamp(cursor)},Kira,,0,0,0,,"
+            r"{\an2\pos(540,1450)}" + "".join(caption_parts)
+        )
+
+    header = """[Script Info]
+Title: KIRAXMIND Captions
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Kira,DejaVu Sans,64,&H00FFFFFF,&H0000C8FF,&H00101010,&H64000000,-1,0,0,0,100,100,0,0,1,5,2,2,80,80,420,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+    path.write_text(header + "\n".join(events) + "\n", encoding="utf-8")
 
 def make_music(seconds, path):
     """Create a quiet, original rhythmic bed; no copyrighted track is used."""
@@ -303,10 +333,7 @@ def build_video(scene_paths, scene_durations, voice, music, srt, final):
     )
     subtitle_path = str(srt.resolve()).replace("\\", "/").replace(":", "\\:")
     filters.append(
-        "[basev]subtitles='" + subtitle_path +
-        "':force_style='FontName=DejaVu Sans,FontSize=19,Bold=1,"
-        "PrimaryColour=&H00FFFFFF,OutlineColour=&H00101010,"
-        "BorderStyle=1,Outline=3,Shadow=1,Alignment=2,MarginV=150'[v]"
+        "[basev]subtitles='" + subtitle_path + "'[v]"
     )
     filters.append(
         f"[{voice_index}:a]volume=1.0[voice];"
@@ -351,7 +378,7 @@ def main():
     print("Generating multi-scene Short:", title)
     voice = out / "voice.mp3"
     music = out / "music.wav"
-    srt = out / "captions.srt"
+    srt = out / "captions.ass"
     final = OUT / "KIRAXMIND-short.mp4"
 
     run([
@@ -373,7 +400,7 @@ def main():
         download_scene(query, path, used_ids, api_key)
         scene_paths.append(path)
 
-    make_srt(narration, voice_seconds, srt)
+    make_ass(narration, voice_seconds, srt)
     make_music(total, music)
     build_video(scene_paths, scene_durations, voice, music, srt, final)
 
