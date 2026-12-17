@@ -22,5 +22,5 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run KIRAXMIND
-        run: python scripts/generate.py
-        
+        run: python scripts/scripts/generate.py
+  
