@@ -4,11 +4,12 @@ name: KIRAXMIND Daily Automation
 on:
   workflow_dispatch:
   schedule:
-    - cron: "30 4 * * *"
+    - cron: "30 12 * * *"
 
 jobs:
   generate:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -22,5 +23,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run KIRAXMIND
+        env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python scripts/scripts/generate.py
-  
+        
